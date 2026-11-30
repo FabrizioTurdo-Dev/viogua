@@ -1,7 +1,7 @@
 // Respuestas JSON, CORS cerrado a los dominios del sitio y manejo de errores en español.
 
 // Dominios que pueden llamar a las funciones (secreto ORIGENES, separados por coma).
-const ORIGENES = (Deno.env.get('ORIGENES') ?? 'http://localhost:5184,https://vioguamvp.vercel.app')
+const ORIGENES = (Deno.env.get('ORIGENES') ?? 'https://www.viogua.com,https://viogua.com,https://vioguamvp.vercel.app,http://localhost:5184')
   .split(',')
   .map(o => o.trim())
   .filter(Boolean);

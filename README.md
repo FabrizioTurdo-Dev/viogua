@@ -60,7 +60,7 @@ Copiar `.env.example` a `.env`.
 
 | Variable | Para qué |
 |---|---|
-| `SITE_URL` | Dominio público (sitemap, canonical, Open Graph). Por defecto `https://vioguamvp.vercel.app` (el proyecto «vioguamvp» de Vercel). |
+| `SITE_URL` | Dominio público (sitemap, canonical, Open Graph y links a la ficha del pedido). Por defecto `https://www.viogua.com`. |
 | `PUBLIC_API_URL` | URL de las Edge Functions de Supabase (`https://aqerfgqnvpwkmcynlcjj.supabase.co/functions/v1`). Con valor, el pedido se guarda, el horario queda tomado, se suben fotos y test, y VioGua gestiona los turnos en `/estudio/`. **Vacía**: el turno se pide por WhatsApp y el sitio no guarda nada. |
 | `PUBLIC_GOOGLE_CALENDAR` | `true` cuando Google Calendar esté conectado en Supabase: el turno se confirma solo, con evento y link de Meet. Mientras tanto (`false`), la persona le manda el pedido por WhatsApp y VioGua lo confirma a mano. |
 | `PUBLIC_WHATSAPP_AUTO` | `true` cuando el envío por WhatsApp Cloud API esté aprobado. Mientras tanto, la confirmación ofrece «Confirmá por WhatsApp» al número del estudio. |
@@ -75,9 +75,15 @@ Copiar `.env.example` a `.env`.
 
 ## Deploy (Vercel)
 
-1. Importar el repositorio `github.com/FabrizioTurdo-Dev/viogua` en Vercel (detecta Astro solo).
-2. Cargar las variables de entorno (con los turnos por WhatsApp alcanza con `SITE_URL`).
+1. Importar el repositorio `github.com/FabrizioTurdo-Dev/viogua` en Vercel (detecta Astro solo). Proyecto «vioguamvp».
+2. Cargar las variables de entorno. Las `PUBLIC_*` y `SITE_URL` quedan fijas en el build: después de cambiarlas hay que volver a desplegar.
 3. Cada rama genera un preview; `main` publica producción.
+
+### Dominio `viogua.com`
+
+Comprado en DonWeb; el sitio sigue alojado en Vercel. DonWeb solo delega el dominio a los nameservers de Vercel (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`), y Vercel maneja los DNS y el certificado HTTPS. `www.viogua.com` es el dominio principal; `viogua.com` redirige ahí (308). Si algún día hace falta correo con el dominio, los registros MX se cargan en Vercel (Domains → viogua.com → DNS Records), no en DonWeb.
+
+Supabase (plan gratis) pausa el proyecto tras una semana sin uso y entonces la agenda deja de responder. El workflow `.github/workflows/mantener-supabase.yml` consulta la disponibilidad cada dos días para mantenerlo activo. GitHub apaga los workflows programados de un repo público tras 60 días sin commits: si llega el aviso por mail, reactivarlo en Actions. Si el proyecto aparece pausado, se restaura desde el panel de Supabase.
 
 ## Backend (Supabase)
 
@@ -107,10 +113,10 @@ Publicar (con el MCP autenticado, o con la CLI logueada en la cuenta de VioGua y
 
 1. Confirmar que el ref corresponde al proyecto `viogua`.
 2. Aplicar la migración y desplegar las seis funciones con `verify_jwt = false` (`supabase/config.toml`).
-3. Secreto `ORIGENES` cuando haya dominio propio: dominios del sitio separados por coma (ej.: `https://viogua.com.ar,https://vioguamvp.vercel.app`). Por defecto acepta `http://localhost:5184` y `https://vioguamvp.vercel.app`.
+3. Secreto `ORIGENES`: dominios del sitio separados por coma, `https://www.viogua.com,https://viogua.com,https://vioguamvp.vercel.app,http://localhost:5184` (el mismo valor que trae el código por defecto; el secreto lo pisa sin redesplegar).
 4. En Vercel y en `.env`: `PUBLIC_API_URL=https://aqerfgqnvpwkmcynlcjj.supabase.co/functions/v1`.
 
-**Estado (26/10/2026)**: pasos 1 y 2 hechos con el MCP (migración `turnos`, seis funciones activas, probadas de punta a punta). Accesos `guada` y `fabrizio` cargados; las claves están en `../claves-panel-estudio.txt`, fuera del repo. Falta el paso 4.
+**Estado (30/11/2026)**: pasos 1 y 2 hechos con el MCP el 26/10 (migración `turnos`, seis funciones activas, probadas de punta a punta). Accesos `guada` y `fabrizio` cargados; las claves están en `../claves-panel-estudio.txt`, fuera del repo. Pasos 3 y 4 al pasar a `www.viogua.com`.
 
 Al desplegar con el MCP, cada función se sube con su `index.ts` y los `_shared/*.ts` que usa, con la misma estructura de carpetas (entrypoint `<función>/index.ts`) para que los imports `../_shared/…` resuelvan.
 

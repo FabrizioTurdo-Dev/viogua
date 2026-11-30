@@ -2,8 +2,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Dominio público. Hasta que Guada defina el suyo, el del preview de Vercel.
-const site = process.env.SITE_URL ?? 'https://vioguamvp.vercel.app';
+// Dominio público (SITE_URL en Vercel lo puede pisar).
+const site = process.env.SITE_URL ?? 'https://www.viogua.com';
 
 export default defineConfig({
   site,
